@@ -10,11 +10,26 @@ export interface User {
   isGuest?: boolean;
 }
 
+/** A picture attached to a question. */
+export interface QuestionMedia {
+  /** upload: stored in this browser (src is the IndexedDB id); url: a web address; preset: a built-in sample. */
+  kind: "upload" | "url" | "preset";
+  src: string;
+  /** "gif" keeps animation; "image" covers photos, PNGs and WebP. */
+  format: "image" | "gif";
+  name?: string;
+}
+
 export interface Question {
   id: string;
+  /** Can be empty when the question is just a picture. */
   prompt: string;
   answer: string;
+  media?: QuestionMedia;
 }
+
+/** What every game needs from a question. */
+export type PlayableQuestion = Pick<Question, "prompt" | "answer" | "media">;
 
 export type Accent = "brand" | "emerald" | "amber" | "coral" | "sky" | "rose";
 

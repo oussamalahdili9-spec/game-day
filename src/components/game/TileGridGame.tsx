@@ -2,9 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRightLeft, Check, Eye, Gift, HandCoins, RotateCcw, Sparkles, TrendingDown, Trophy, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { MediaView } from "@/components/media/MediaView";
 import { Button } from "@/components/ui/Button";
 import { TEAM_COLORS } from "@/lib/accents";
+import type { PlayableQuestion } from "@/lib/types";
 import { cn, seededRandom, shuffle } from "@/lib/utils";
 
 type PowerId = "bonus" | "steal" | "swap" | "oops";
@@ -66,7 +69,7 @@ function buildTiles(questionCount: number, seed: string, maxTiles: number): Tile
 }
 
 export interface TileGridGameProps {
-  questions: Array<{ prompt: string; answer: string }>;
+  questions: PlayableQuestion[];
   teamNames: string[];
   seed: string;
   maxTiles?: number;
@@ -86,6 +89,11 @@ export function TileGridGame({ questions, teamNames, seed, maxTiles = 24, compac
 
   const done = tiles.every((t) => t.result !== null);
   const activeTile = active !== null ? tiles.find((t) => t.n === active) ?? null : null;
+  const activeQ = activeTile?.kind === "question" ? questions[activeTile.questionIndex] : undefined;
+  // A picture question opens full screen on a projector so the picture can be big.
+  const bigCard = !!activeQ?.media && !compact;
+  const [portalReady, setPortalReady] = useState(false);
+  useEffect(() => setPortalReady(true), []);
   const leaderIndex = (exclude: number) =>
     scores.reduce((best, s, i) => (i !== exclude && (best === -1 || s > scores[best]) ? i : best), -1);
 
@@ -149,6 +157,107 @@ export function TileGridGame({ questions, teamNames, seed, maxTiles = 24, compac
     .map((name, i) => ({ name, i, score: scores[i] }))
     .sort((a, b) => b.score - a.score);
   const cols = compact ? "grid-cols-4" : tiles.length > 16 ? "grid-cols-4 sm:grid-cols-5 lg:grid-cols-6" : "grid-cols-3 sm:grid-cols-4";
+
+  const questionCard = (
+        <AnimatePresence>
+          {activeTile && (
+            <motion.div
+              className={cn(
+                "grid place-items-center p-3 backdrop-blur-[2px]",
+                bigCard ? "fixed inset-0 z-40 overflow-y-auto bg-ink/60 sm:p-6" : "absolute z-10 rounded-2xl bg-ink/40",
+                !bigCard && (compact ? "-inset-x-1 -inset-y-14 sm:inset-0" : "inset-0"),
+              )}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                role="dialog"
+                aria-label={activeTile.kind === "power" ? "Power-up" : `Question for ${teamNames[turn]}`}
+                className={cn("w-full rounded-3xl bg-white shadow-lift", compact ? "max-w-md p-5" : bigCard ? "max-w-5xl p-5 sm:p-8" : "max-w-2xl p-6 sm:p-8")}
+                initial={{ scale: 0.85, rotateX: -25, y: 20 }}
+                animate={{ scale: 1, rotateX: 0, y: 0 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 320, damping: 24 }}
+              >
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <span className={cn("rounded-full px-3 py-1 text-sm font-extrabold", TEAM_COLORS[turn % TEAM_COLORS.length].bg, TEAM_COLORS[turn % TEAM_COLORS.length].text)}>
+                    {teamNames[turn]}
+                  </span>
+                  <span className="text-sm font-semibold text-ink-soft">Tile {activeTile.n}</span>
+                  {activeTile.kind === "question" && (
+                    <span className="ml-auto rounded-full bg-amber-100 px-3 py-1 text-sm font-extrabold text-amber-800">
+                      {activeTile.points} points
+                    </span>
+                  )}
+                </div>
+
+                {activeTile.kind === "power" ? (
+                  <div className="flex flex-col items-start gap-4">
+                    <div className="flex items-center gap-3">
+                      <span className={cn("grid size-14 place-items-center rounded-2xl text-white", POWERS[activeTile.power].tone)}>
+                        {(() => {
+                          const Icon = POWERS[activeTile.power].icon;
+                          return <Icon className="size-7" aria-hidden="true" />;
+                        })()}
+                      </span>
+                      <div>
+                        <p className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-brand-600">
+                          <Sparkles className="size-4" aria-hidden="true" /> Power-up
+                        </p>
+                        <p className={cn("font-display font-black text-ink", compact ? "text-2xl" : "text-3xl")}>
+                          {POWERS[activeTile.power].label}
+                        </p>
+                      </div>
+                    </div>
+                    <p className={cn("text-ink-soft", compact ? "text-base" : "text-lg")}>{effect}</p>
+                    <Button onClick={finishTurn} size={compact ? "sm" : "md"}>
+                      Next team
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-4">
+                    <p className={cn("font-display font-black leading-tight text-ink", compact ? "text-xl" : activeQ?.media ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl")}>
+                      {activeQ?.prompt.trim() || (activeQ?.media ? "Look at the picture!" : "")}
+                    </p>
+                    {activeQ?.media && (
+                      <MediaView
+                        media={activeQ.media}
+                        zoomable={!compact}
+                        className={cn("w-full p-3", compact ? "h-40" : "h-[min(52vh,600px)] min-h-48")}
+                      />
+                    )}
+                    <AnimatePresence>
+                      {revealed && (
+                        <motion.p
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className={cn("rounded-2xl bg-emerald-50 px-4 py-2.5 font-bold text-emerald-800", compact ? "text-base" : "text-xl")}
+                        >
+                          Answer: {activeQ?.answer}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                    <div className="flex flex-wrap gap-2.5">
+                      {!revealed && (
+                        <Button variant="secondary" size={compact ? "sm" : "md"} onClick={() => setRevealed(true)}>
+                          <Eye className="size-4" aria-hidden="true" /> Show answer
+                        </Button>
+                      )}
+                      <Button variant="success" size={compact ? "sm" : "md"} onClick={() => mark(true)}>
+                        <Check className="size-4" strokeWidth={3} aria-hidden="true" /> Correct
+                      </Button>
+                      <Button variant="danger" size={compact ? "sm" : "md"} onClick={() => mark(false)}>
+                        <X className="size-4" strokeWidth={3} aria-hidden="true" /> Wrong
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+  );
 
   return (
     <div className={cn("relative flex flex-col", compact ? "gap-3" : "gap-5", className)}>
@@ -230,98 +339,8 @@ export function TileGridGame({ questions, teamNames, seed, maxTiles = 24, compac
           })}
         </div>
 
-        {/* Question / power-up card */}
-        <AnimatePresence>
-          {activeTile && (
-            <motion.div
-              className={cn(
-                "absolute z-10 grid place-items-center rounded-2xl bg-ink/40 p-3 backdrop-blur-[2px]",
-                compact ? "-inset-x-1 -inset-y-14 sm:inset-0" : "inset-0",
-              )}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <motion.div
-                role="dialog"
-                aria-label={activeTile.kind === "power" ? "Power-up" : `Question for ${teamNames[turn]}`}
-                className={cn("w-full rounded-3xl bg-white shadow-lift", compact ? "max-w-md p-5" : "max-w-2xl p-6 sm:p-8")}
-                initial={{ scale: 0.85, rotateX: -25, y: 20 }}
-                animate={{ scale: 1, rotateX: 0, y: 0 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ type: "spring", stiffness: 320, damping: 24 }}
-              >
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className={cn("rounded-full px-3 py-1 text-sm font-extrabold", TEAM_COLORS[turn % TEAM_COLORS.length].bg, TEAM_COLORS[turn % TEAM_COLORS.length].text)}>
-                    {teamNames[turn]}
-                  </span>
-                  <span className="text-sm font-semibold text-ink-soft">Tile {activeTile.n}</span>
-                  {activeTile.kind === "question" && (
-                    <span className="ml-auto rounded-full bg-amber-100 px-3 py-1 text-sm font-extrabold text-amber-800">
-                      {activeTile.points} points
-                    </span>
-                  )}
-                </div>
-
-                {activeTile.kind === "power" ? (
-                  <div className="flex flex-col items-start gap-4">
-                    <div className="flex items-center gap-3">
-                      <span className={cn("grid size-14 place-items-center rounded-2xl text-white", POWERS[activeTile.power].tone)}>
-                        {(() => {
-                          const Icon = POWERS[activeTile.power].icon;
-                          return <Icon className="size-7" aria-hidden="true" />;
-                        })()}
-                      </span>
-                      <div>
-                        <p className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-brand-600">
-                          <Sparkles className="size-4" aria-hidden="true" /> Power-up
-                        </p>
-                        <p className={cn("font-display font-black text-ink", compact ? "text-2xl" : "text-3xl")}>
-                          {POWERS[activeTile.power].label}
-                        </p>
-                      </div>
-                    </div>
-                    <p className={cn("text-ink-soft", compact ? "text-base" : "text-lg")}>{effect}</p>
-                    <Button onClick={finishTurn} size={compact ? "sm" : "md"}>
-                      Next team
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-4">
-                    <p className={cn("font-display font-black leading-tight text-ink", compact ? "text-xl" : "text-3xl sm:text-4xl")}>
-                      {questions[activeTile.questionIndex]?.prompt}
-                    </p>
-                    <AnimatePresence>
-                      {revealed && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className={cn("rounded-2xl bg-emerald-50 px-4 py-2.5 font-bold text-emerald-800", compact ? "text-base" : "text-xl")}
-                        >
-                          Answer: {questions[activeTile.questionIndex]?.answer}
-                        </motion.p>
-                      )}
-                    </AnimatePresence>
-                    <div className="flex flex-wrap gap-2.5">
-                      {!revealed && (
-                        <Button variant="secondary" size={compact ? "sm" : "md"} onClick={() => setRevealed(true)}>
-                          <Eye className="size-4" aria-hidden="true" /> Show answer
-                        </Button>
-                      )}
-                      <Button variant="success" size={compact ? "sm" : "md"} onClick={() => mark(true)}>
-                        <Check className="size-4" strokeWidth={3} aria-hidden="true" /> Correct
-                      </Button>
-                      <Button variant="danger" size={compact ? "sm" : "md"} onClick={() => mark(false)}>
-                        <X className="size-4" strokeWidth={3} aria-hidden="true" /> Wrong
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
+        {/* Question / power-up card (a picture question opens full screen, above everything) */}
+        {bigCard && portalReady ? createPortal(questionCard, document.body) : questionCard}
         {/* Winner */}
         <AnimatePresence>
           {done && (

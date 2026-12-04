@@ -3,12 +3,14 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Eye, RotateCcw, Trophy } from "lucide-react";
 import { useCallback, useState } from "react";
+import { MediaView } from "@/components/media/MediaView";
 import { Button } from "@/components/ui/Button";
 import { TEAM_COLORS } from "@/lib/accents";
+import type { PlayableQuestion, QuestionMedia } from "@/lib/types";
 import { cn, shuffle } from "@/lib/utils";
 
 export interface GameProps {
-  questions: Array<{ prompt: string; answer: string }>;
+  questions: PlayableQuestion[];
   teamNames: string[];
   /** Start a fresh game with the same settings. */
   onRestart: () => void;
@@ -35,10 +37,14 @@ export function useDeck(count: number) {
   return { index: order[pos] ?? 0, next, asked, key: `${asked}` };
 }
 
+/** Shown instead of an empty prompt when a question is just a picture. */
+export const PICTURE_PROMPT = "Look at the picture!";
+
 /** The big question card with a Show answer button and game-specific actions. */
 export function QuestionPanel({
   prompt,
   answer,
+  media,
   label,
   labelIndex,
   actions,
@@ -46,6 +52,7 @@ export function QuestionPanel({
 }: {
   prompt: string;
   answer: string;
+  media?: QuestionMedia;
   label: string;
   labelIndex: number;
   actions: React.ReactNode;
@@ -53,6 +60,7 @@ export function QuestionPanel({
 }) {
   const [revealed, setRevealed] = useState(false);
   const c = teamColor(labelIndex);
+  const text = prompt.trim() || (media ? PICTURE_PROMPT : "");
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -60,7 +68,8 @@ export function QuestionPanel({
       className={cn("rounded-3xl bg-white p-6 shadow-card ring-1 ring-slate-200 sm:p-8", className)}
     >
       <span className={cn("inline-block rounded-full px-3 py-1 text-sm font-extrabold", c.bg, c.text)}>{label}</span>
-      <p className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">{prompt}</p>
+      <p className={cn("mt-3 font-display font-black leading-tight text-ink", media ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl")}>{text}</p>
+      {media && <MediaView media={media} zoomable className="mt-4 h-[min(46vh,520px)] min-h-48 w-full p-3" />}
       <AnimatePresence>
         {revealed && (
           <motion.p

@@ -7,7 +7,9 @@ import {
   Check,
   ChevronDown,
   Crown,
+  FileUp,
   FlaskConical,
+  Images,
   Globe2,
   Languages,
   Lock,
@@ -21,6 +23,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ModeInfoModal } from "@/components/game/ModeInfoModal";
+import { LessonImportModal } from "@/components/lesson/LessonImportModal";
 import { PlanBadge, TierBadge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
@@ -34,7 +37,7 @@ import { GAME_MODES } from "@/lib/modes";
 import { useSets } from "@/lib/sets";
 import type { GameMode, QuestionSet } from "@/lib/types";
 import { cn, formatDate, plural } from "@/lib/utils";
-import { SetEditorModal } from "./SetEditorModal";
+import { type EditorDraft, SetEditorModal } from "./SetEditorModal";
 
 const SUBJECT_ICON: Record<string, typeof BookOpen> = {
   English: Languages,
@@ -51,11 +54,14 @@ function greeting(): string {
 export function DashboardScreen() {
   const router = useRouter();
   const { user, ready, logout } = useAuth();
-  const { sets, ready: setsReady, deleteSet } = useSets();
+  const { sets, ready: setsReady, deleteSet, error: setsError } = useSets();
   const { openUpgrade } = useUpgrade();
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<QuestionSet | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  /** Lessons imported in Manual mode, opened in the editor one after another. */
+  const [drafts, setDrafts] = useState<EditorDraft[]>([]);
   const [deleting, setDeleting] = useState<QuestionSet | null>(null);
   const [modeInfo, setModeInfo] = useState<GameMode | null>(null);
   const [pickFor, setPickFor] = useState<GameMode | null>(null);
@@ -101,7 +107,32 @@ export function DashboardScreen() {
       return;
     }
     setEditing(null);
+    setDrafts([]);
     setEditorOpen(true);
+  };
+
+  const openImport = () => {
+    if (atLimit) {
+      openUpgrade(`Free accounts can save up to ${limit} question sets. Pro gives you unlimited sets.`);
+      return;
+    }
+    setImportOpen(true);
+  };
+
+  const openDrafts = (list: EditorDraft[]) => {
+    if (!isPro && sets.length + list.length > limit) {
+      openUpgrade(`That would make ${list.length} new sets, and free accounts can save up to ${limit}. Choose “One combined set”, or go Pro for unlimited sets.`);
+      return;
+    }
+    setImportOpen(false);
+    setEditing(null);
+    setDrafts(list);
+    setEditorOpen(true);
+  };
+
+  const closeEditor = () => {
+    setEditorOpen(false);
+    setDrafts([]);
   };
 
   const onModeClick = (mode: GameMode) => {
@@ -205,6 +236,12 @@ export function DashboardScreen() {
           </p>
         )}
 
+        {setsError && (
+          <p role="alert" className="mb-6 rounded-2xl bg-coral-50 px-5 py-3 font-semibold text-coral-700 ring-1 ring-coral-100">
+            {setsError}
+          </p>
+        )}
+
         <section className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div>
             <h1 className="text-4xl font-black tracking-tight text-ink sm:text-5xl">
@@ -250,19 +287,27 @@ export function DashboardScreen() {
         <section id="sets" className="mt-14 scroll-mt-24" aria-labelledby="sets-title">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 id="sets-title" className="text-3xl font-black text-ink">My Question Sets</h2>
-            <Button onClick={newSet}>
-              <Plus className="size-5" aria-hidden="true" /> New Set
-            </Button>
+            <div className="flex flex-wrap gap-2.5">
+              <Button variant="secondary" onClick={openImport}>
+                <FileUp className="size-5" aria-hidden="true" /> Create from Lesson / Course
+              </Button>
+              <Button onClick={newSet}>
+                <Plus className="size-5" aria-hidden="true" /> New Set
+              </Button>
+            </div>
           </div>
 
           {sets.length === 0 ? (
             <div className="mt-6 flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed border-slate-300 bg-white px-6 py-14 text-center">
               <BookOpen className="size-12 text-brand-500" aria-hidden="true" />
               <p className="text-xl font-black text-ink">No question sets yet</p>
-              <p className="max-w-md text-ink-soft">Create your first set, paste a list you already have, or open one from the library.</p>
+              <p className="max-w-md text-ink-soft">Create your first set, upload a lesson or course outline, or open one from the library.</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Button onClick={newSet}>
                   <Plus className="size-5" aria-hidden="true" /> New Set
+                </Button>
+                <Button variant="secondary" onClick={openImport}>
+                  <FileUp className="size-5" aria-hidden="true" /> Create from Lesson / Course
                 </Button>
                 <ButtonLink href="/#library" variant="secondary">
                   Browse the library
@@ -294,8 +339,14 @@ export function DashboardScreen() {
                       </div>
                       <div className="flex flex-1 flex-col gap-1 px-5 pt-4">
                         <h3 className="text-lg font-black leading-snug text-ink">{set.title}</h3>
-                        <p className="text-sm text-ink-soft">
-                          {plural(set.questions.length, "question")} · Updated {formatDate(set.updatedAt)}
+                        <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-soft">
+                          {plural(set.questions.length, "question")}
+                          {set.questions.some((q) => q.media) && (
+                            <span className="inline-flex items-center gap-1 font-semibold text-brand-700">
+                              · <Images className="size-3.5" aria-hidden="true" /> {plural(set.questions.filter((q) => q.media).length, "picture")}
+                            </span>
+                          )}
+                          <span>· Updated {formatDate(set.updatedAt)}</span>
                         </p>
                       </div>
                       <div className="flex items-center gap-2 p-5">
@@ -308,6 +359,7 @@ export function DashboardScreen() {
                           aria-label={`Edit ${set.title}`}
                           onClick={() => {
                             setEditing(set);
+                            setDrafts([]);
                             setEditorOpen(true);
                           }}
                         >
@@ -380,7 +432,16 @@ export function DashboardScreen() {
         </section>
       </main>
 
-      <SetEditorModal open={editorOpen} onClose={() => setEditorOpen(false)} editing={editing} plan={plan} />
+      <SetEditorModal
+        open={editorOpen}
+        onClose={closeEditor}
+        editing={editing}
+        draft={drafts[0] ?? null}
+        plan={plan}
+        onSaved={drafts.length > 1 ? () => setDrafts((d) => d.slice(1)) : undefined}
+        saveLabel={drafts.length > 1 ? `Save and open next (${drafts.length - 1} left)` : undefined}
+      />
+      <LessonImportModal open={importOpen} onClose={() => setImportOpen(false)} plan={plan} mode="create" onOpenEditor={openDrafts} />
 
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title="Delete this set?" size="sm">
         <p className="text-ink-soft">

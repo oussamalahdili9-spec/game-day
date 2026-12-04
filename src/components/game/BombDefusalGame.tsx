@@ -125,6 +125,7 @@ export function BombDefusalGame({ questions, teamNames, onRestart, onExit }: Gam
                 key={deck.key}
                 prompt={q.prompt}
                 answer={q.answer}
+                media={q.media}
                 label={`${teamNames[holder]} to answer`}
                 labelIndex={holder}
                 actions={

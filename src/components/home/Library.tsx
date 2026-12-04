@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, FlaskConical, Languages, Play } from "lucide-react";
+import { BookOpen, Calculator, FlaskConical, Images, Languages, Play } from "lucide-react";
 import Link from "next/link";
 import { ACCENTS } from "@/lib/accents";
 import { SAMPLE_SETS } from "@/lib/sample-sets";
@@ -19,10 +19,11 @@ export function Library() {
           </p>
         </div>
       </div>
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {SAMPLE_SETS.map((set) => {
           const a = ACCENTS[set.accent];
-          const Icon = SUBJECT_ICON[set.subject as keyof typeof SUBJECT_ICON] ?? BookOpen;
+          const pictures = set.questions.filter((x) => x.media).length;
+          const Icon = pictures ? Images : (SUBJECT_ICON[set.subject as keyof typeof SUBJECT_ICON] ?? BookOpen);
           return (
             <Link
               key={set.id}
@@ -36,6 +37,7 @@ export function Library() {
                 <h3 className="text-lg font-black leading-snug text-ink">{set.title}</h3>
                 <p className="mt-1 text-sm font-semibold text-ink-soft">
                   {set.grade} · {plural(set.questions.length, "question")}
+                  {pictures > 0 && ` · ${plural(pictures, "picture")}`}
                 </p>
               </div>
               <span className="mt-auto inline-flex items-center gap-2 font-display font-extrabold text-brand-600">

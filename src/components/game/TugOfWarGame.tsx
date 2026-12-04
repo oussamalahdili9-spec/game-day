@@ -74,6 +74,7 @@ export function TugOfWarGame({ questions, teamNames, onRestart, onExit }: GamePr
           key={deck.key}
           prompt={q.prompt}
           answer={q.answer}
+          media={q.media}
           label="Both teams: first right answer pulls!"
           labelIndex={6}
           actions={

@@ -1,7 +1,15 @@
+import { findPreset, presetMedia } from "./media/presets";
 import type { QuestionSet } from "./types";
 
 const q = (id: string, list: Array<[string, string]>) =>
   list.map(([prompt, answer], i) => ({ id: `${id}-q${i + 1}`, prompt, answer }));
+
+/** Picture questions from the built-in sample pictures: [picture id, question, answer]. */
+const pq = (id: string, list: Array<[string, string, string]>) =>
+  list.map(([pic, prompt, answer], i) => {
+    const preset = findPreset(pic);
+    return { id: `${id}-q${i + 1}`, prompt, answer, ...(preset ? { media: presetMedia(preset) } : {}) };
+  });
 
 /** Ready-made sets shown in the public library and copied into new accounts. */
 export const SAMPLE_SETS: QuestionSet[] = [
@@ -25,6 +33,31 @@ export const SAMPLE_SETS: QuestionSet[] = [
       ["Opposite of \"fast\": a tortoise is ___.", "Slow"],
       ["Which bird cannot fly and lives in very cold places?", "A penguin"],
       ["How many legs does a spider have?", "Eight"],
+    ]),
+  },
+  {
+    id: "picture-quiz",
+    title: "Picture Quiz: Photos, PNGs & GIFs",
+    subject: "English",
+    grade: "Grade 2–4",
+    accent: "rose",
+    updatedAt: Date.UTC(2026, 11, 4),
+    questions: pq("pics", [
+      ["cat", "What is this?", "A cat"],
+      ["rain", "What's the weather like?", "It's rainy."],
+      ["beach", "Where is this?", "At the beach"],
+      ["elephant", "What is this animal?", "An elephant"],
+      ["ball", "What is the ball doing?", "It's bouncing."],
+      ["banana", "What colour is it?", "Yellow"],
+      ["dog", "", "A dog"],
+      ["clock", "What is this?", "A clock"],
+      ["sun", "What's the weather like?", "It's sunny."],
+      ["mountains", "Where is this?", "In the mountains"],
+      ["star", "What shape is this?", "A star"],
+      ["umbrella", "When do we need this?", "When it's rainy"],
+      ["apple", "What is this?", "An apple"],
+      ["bus", "How do they go to school?", "By bus"],
+      ["book", "What is this?", "A book"],
     ]),
   },
   {

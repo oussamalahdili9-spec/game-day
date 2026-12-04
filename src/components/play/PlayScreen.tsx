@@ -9,6 +9,7 @@ import { CastleSiegeGame } from "@/components/game/CastleSiegeGame";
 import { ConnectFourGame } from "@/components/game/ConnectFourGame";
 import { MysteryBoxGame } from "@/components/game/MysteryBoxGame";
 import { teamColor } from "@/components/game/shared";
+import { MediaView } from "@/components/media/MediaView";
 import { TileGridGame } from "@/components/game/TileGridGame";
 import { TugOfWarGame } from "@/components/game/TugOfWarGame";
 import { TierBadge } from "@/components/ui/Badge";
@@ -236,11 +237,14 @@ export function PlayScreen({ setId }: { setId: string }) {
           <summary className="cursor-pointer font-display text-lg font-black text-ink">Preview the questions</summary>
           <ol className="mt-4 grid gap-2 sm:grid-cols-2">
             {set.questions.map((q, i) => (
-              <li key={q.id} className="rounded-xl bg-slate-50 px-4 py-3">
-                <span className="font-semibold text-ink">
-                  {i + 1}. {q.prompt}
+              <li key={q.id} className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
+                {q.media && <MediaView media={q.media} className="size-14 shrink-0 p-1" rounded="rounded-lg" />}
+                <span className="min-w-0">
+                  <span className="font-semibold text-ink">
+                    {i + 1}. {q.prompt || (q.media ? "Look at the picture!" : "")}
+                  </span>
+                  <span className="block text-sm text-emerald-700">{q.answer}</span>
                 </span>
-                <span className="block text-sm text-emerald-700">{q.answer}</span>
               </li>
             ))}
           </ol>

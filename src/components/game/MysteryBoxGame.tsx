@@ -66,6 +66,7 @@ export function MysteryBoxGame({ questions, teamNames, onRestart, onExit }: Game
           key={deck.key}
           prompt={q.prompt}
           answer={q.answer}
+          media={q.media}
           label={`${teamNames[turn]} to answer`}
           labelIndex={turn}
           actions={
