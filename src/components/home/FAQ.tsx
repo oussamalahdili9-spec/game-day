@@ -3,10 +3,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
-import { BRAND_NAME, LIMITS } from "@/lib/config";
+import { BRAND_NAME, FREE_LAUNCH, LIMITS, PRICING } from "@/lib/config";
+import { money } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
-const FAQS = [
+const LAUNCH_FAQ = {
+  q: "Is Pro really free right now?",
+  a: `Yes. During our launch every teacher gets all Pro features for free: every game mode, unlimited question sets, the AI Question Generator and up to ${LIMITS.pro.teams} teams. No card is needed. After the launch, Pro will cost ${money(PRICING.proMonthly, PRICING.currency)} a month or ${money(PRICING.proYearly, PRICING.currency)} a year, and the Free plan stays free.`,
+};
+
+const BASE_FAQS = [
   {
     q: "Do my students need phones, tablets or logins?",
     a: `No. ${BRAND_NAME} is built for one shared screen. You run the game from your computer and project it, and students play in teams by talking and answering out loud.`,
@@ -32,6 +38,8 @@ const FAQS = [
     a: "Yes. Cancel whenever you like and you'll keep Pro until the end of the period you've paid for. After that your account moves back to the Free plan and your question sets stay saved.",
   },
 ];
+
+const FAQS = FREE_LAUNCH ? [LAUNCH_FAQ, ...BASE_FAQS] : BASE_FAQS;
 
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);

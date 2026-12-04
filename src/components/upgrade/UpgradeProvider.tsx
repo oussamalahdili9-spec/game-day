@@ -7,7 +7,7 @@ import { BillingToggle } from "@/components/ui/BillingToggle";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/lib/auth";
-import { PRICING } from "@/lib/config";
+import { FREE_LAUNCH, PRICING } from "@/lib/config";
 import { PRO_FEATURES } from "@/lib/plans";
 import type { Billing } from "@/lib/types";
 import { money } from "@/lib/utils";
@@ -47,8 +47,17 @@ export function UpgradeProvider({ children }: { children: React.ReactNode }) {
   return (
     <UpgradeContext.Provider value={value}>
       {children}
-      <Modal open={open} onClose={close} title={done ? "You're on Pro" : "Upgrade to Pro"} size="md">
-        {done ? (
+      <Modal open={open} onClose={close} title={FREE_LAUNCH ? "Pro is free right now" : done ? "You're on Pro" : "Upgrade to Pro"} size="md">
+        {FREE_LAUNCH ? (
+          <div className="flex flex-col gap-4">
+            <p className="text-lg text-ink-soft">
+              During our launch every teacher gets all Pro features for free. Everything is already unlocked, so just keep playing.
+            </p>
+            <Button size="lg" onClick={close} data-autofocus className="w-full">
+              Start playing
+            </Button>
+          </div>
+        ) : done ? (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
             <motion.div
               initial={{ scale: 0.4, rotate: -20 }}

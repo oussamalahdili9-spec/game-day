@@ -26,9 +26,10 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { Modal } from "@/components/ui/Modal";
 import { useUpgrade } from "@/components/upgrade/UpgradeProvider";
+import { hasPro } from "@/lib/access";
 import { ACCENTS } from "@/lib/accents";
 import { useAuth } from "@/lib/auth";
-import { LIMITS } from "@/lib/config";
+import { FREE_LAUNCH, LIMITS } from "@/lib/config";
 import { GAME_MODES } from "@/lib/modes";
 import { useSets } from "@/lib/sets";
 import type { GameMode, QuestionSet } from "@/lib/types";
@@ -88,7 +89,8 @@ export function DashboardScreen() {
     );
   }
 
-  const isPro = user.plan === "pro";
+  const isPro = hasPro(user.plan);
+  const plan = isPro ? "pro" : "free";
   const limit = LIMITS.free.questionSets;
   const atLimit = !isPro && sets.length >= limit;
   const firstName = user.name.split(" ")[0];
@@ -125,7 +127,7 @@ export function DashboardScreen() {
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden sm:block">
-              <PlanBadge plan={user.plan} />
+              <PlanBadge plan={plan} />
             </span>
             <div className="relative" ref={menuRef}>
               <button
@@ -212,7 +214,7 @@ export function DashboardScreen() {
           </div>
           <div className={cn("flex flex-col gap-4 rounded-3xl p-6", isPro ? "bg-brand-600 text-white" : "bg-white ring-1 ring-slate-200")}>
             <div className="flex items-center justify-between gap-3">
-              <PlanBadge plan={user.plan} inverted={isPro} />
+              <PlanBadge plan={plan} inverted={isPro} />
               {!isPro && (
                 <Button size="sm" onClick={() => openUpgrade()}>
                   <Crown className="size-4" aria-hidden="true" /> Upgrade
@@ -220,7 +222,11 @@ export function DashboardScreen() {
               )}
             </div>
             {isPro ? (
-              <p className="text-brand-100">All game modes, unlimited sets and the AI Question Generator are unlocked.</p>
+              <p className="text-brand-100">
+                {FREE_LAUNCH && user.plan !== "pro"
+                  ? "Launch offer: every Pro feature is free for now. All game modes, unlimited sets and the AI Question Generator are unlocked."
+                  : "All game modes, unlimited sets and the AI Question Generator are unlocked."}
+              </p>
             ) : (
               <div>
                 <div className="flex justify-between text-sm font-semibold text-ink-soft">
@@ -374,7 +380,7 @@ export function DashboardScreen() {
         </section>
       </main>
 
-      <SetEditorModal open={editorOpen} onClose={() => setEditorOpen(false)} editing={editing} plan={user.plan} />
+      <SetEditorModal open={editorOpen} onClose={() => setEditorOpen(false)} editing={editing} plan={plan} />
 
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title="Delete this set?" size="sm">
         <p className="text-ink-soft">
@@ -399,7 +405,7 @@ export function DashboardScreen() {
       <ModeInfoModal
         mode={modeInfo}
         onClose={() => setModeInfo(null)}
-        userPlan={user.plan}
+        userPlan={plan}
         onPrimary={() => {
           setPickFor(modeInfo);
           setModeInfo(null);

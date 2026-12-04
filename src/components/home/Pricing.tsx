@@ -7,7 +7,7 @@ import { BillingToggle } from "@/components/ui/BillingToggle";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { useUpgrade } from "@/components/upgrade/UpgradeProvider";
 import { useAuth } from "@/lib/auth";
-import { PRICING, YEARLY_SAVING_PERCENT } from "@/lib/config";
+import { FREE_LAUNCH, PRICING, YEARLY_SAVING_PERCENT } from "@/lib/config";
 import { COMPARISON, FREE_FEATURES, PRO_FEATURES } from "@/lib/plans";
 import type { Billing } from "@/lib/types";
 import { money } from "@/lib/utils";
@@ -52,9 +52,15 @@ export function Pricing() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <p className="font-display text-sm font-black uppercase tracking-wider text-brand-600">Pricing</p>
-          <h2 className="mt-2 text-4xl font-black tracking-tight text-ink sm:text-5xl">Free to start. Pro when you want more.</h2>
-          <p className="mt-4 text-lg text-ink-soft">Cancel anytime. Your question sets stay yours either way.</p>
-          <BillingToggle value={billing} onChange={setBilling} className="mt-8" />
+          <h2 className="mt-2 text-4xl font-black tracking-tight text-ink sm:text-5xl">
+            {FREE_LAUNCH ? "Everything is free during our launch" : "Free to start. Pro when you want more."}
+          </h2>
+          <p className="mt-4 text-lg text-ink-soft">
+            {FREE_LAUNCH
+              ? "Every teacher gets all Pro features right now, with no card needed."
+              : "Cancel anytime. Your question sets stay yours either way."}
+          </p>
+          {!FREE_LAUNCH && <BillingToggle value={billing} onChange={setBilling} className="mt-8" />}
         </div>
 
         <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
@@ -83,8 +89,21 @@ export function Pricing() {
                 </h3>
                 <p className="mt-1 text-brand-100">Every game mode, AI questions and room for the whole school year.</p>
               </div>
-              <span className="shrink-0 rounded-full bg-amber-300 px-3 py-1 text-xs font-black text-ink">Most flexible</span>
+              <span className="shrink-0 rounded-full bg-amber-300 px-3 py-1 text-xs font-black text-ink">
+                {FREE_LAUNCH ? "Launch offer" : "Most flexible"}
+              </span>
             </div>
+            {FREE_LAUNCH ? (
+              <div className="relative min-h-[96px]">
+                <p className="flex items-end gap-2">
+                  <span className="font-display text-6xl font-black">Free</span>
+                  <span className="pb-2.5 font-semibold text-brand-100">during launch</span>
+                </p>
+                <p className="mt-1 text-sm font-semibold text-brand-100">
+                  After the launch: {money(PRICING.proMonthly, PRICING.currency)}/month or {money(PRICING.proYearly, PRICING.currency)}/year.
+                </p>
+              </div>
+            ) : (
             <div className="relative min-h-[96px]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -106,10 +125,15 @@ export function Pricing() {
                 </motion.div>
               </AnimatePresence>
             </div>
+            )}
             <div className="relative">
               <FeatureList items={PRO_FEATURES} tone="pro" />
             </div>
-            {user ? (
+            {FREE_LAUNCH ? (
+              <ButtonLink href={user ? "/dashboard" : "/signup?plan=pro"} variant="secondary" size="lg" className="relative mt-auto w-full border-white">
+                <Crown className="size-5" aria-hidden="true" /> Get Pro free
+              </ButtonLink>
+            ) : user ? (
               <Button
                 variant="secondary"
                 size="lg"
@@ -133,7 +157,9 @@ export function Pricing() {
               <tr className="bg-slate-50">
                 <th scope="col" className="px-6 py-4 font-display text-lg font-black text-ink">Compare plans</th>
                 <th scope="col" className="w-40 px-6 py-4 text-center font-display font-black text-ink">Free</th>
-                <th scope="col" className="w-40 px-6 py-4 text-center font-display font-black text-brand-700">Pro</th>
+                <th scope="col" className="w-40 px-6 py-4 text-center font-display font-black text-brand-700">
+                  {FREE_LAUNCH ? "Pro (free now)" : "Pro"}
+                </th>
               </tr>
             </thead>
             <tbody>

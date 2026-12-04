@@ -5,6 +5,7 @@ import { TierBadge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useUpgrade } from "@/components/upgrade/UpgradeProvider";
+import { hasPro } from "@/lib/access";
 import { ACCENTS } from "@/lib/accents";
 import type { GameMode, Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,7 @@ export function ModeInfoModal({
   onPrimary?: () => void;
 }) {
   const { openUpgrade } = useUpgrade();
-  const locked = !!mode && mode.tier === "pro" && userPlan !== "pro";
+  const locked = !!mode && mode.tier === "pro" && !hasPro(userPlan);
 
   return (
     <Modal open={!!mode} onClose={onClose} title={mode?.name ?? "Game mode"} size="lg">

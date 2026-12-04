@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/lib/auth";
-import { PRICING } from "@/lib/config";
+import { FREE_LAUNCH, PRICING } from "@/lib/config";
 import type { Billing, Plan } from "@/lib/types";
 import { cn, isValidEmail, money } from "@/lib/utils";
 import { AuthBrandPanel } from "./AuthBrandPanel";
@@ -183,10 +183,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
               <div className="min-w-0 flex-1">
                 <p className="font-display font-black text-ink">Pro plan selected</p>
                 <p className="text-sm text-ink-soft">
-                  {billing === "yearly"
-                    ? `${money(PRICING.proYearly, PRICING.currency)} per year`
-                    : `${money(PRICING.proMonthly, PRICING.currency)} per month`}
-                  . Demo checkout, no payment taken.
+                  {FREE_LAUNCH
+                    ? "Free during our launch. No payment needed."
+                    : `${billing === "yearly" ? `${money(PRICING.proYearly, PRICING.currency)} per year` : `${money(PRICING.proMonthly, PRICING.currency)} per month`}. Demo checkout, no payment taken.`}
                 </p>
               </div>
               <Link href="/#pricing" className="text-sm font-bold text-brand-700 underline underline-offset-2">

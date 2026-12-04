@@ -1,4 +1,5 @@
 import { Crown, Sparkles } from "lucide-react";
+import { FREE_LAUNCH } from "@/lib/config";
 import type { Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +12,7 @@ export function TierBadge({ tier, className }: { tier: Plan; className?: string 
       )}
     >
       <Crown className="size-3.5" aria-hidden="true" />
-      Pro
+      {FREE_LAUNCH ? "Pro · free now" : "Pro"}
     </span>
   ) : (
     <span

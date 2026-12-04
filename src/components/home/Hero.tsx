@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, MousePointerClick, Play, Sparkles, Zap } from "lucide-react";
 import { TileGridGame } from "@/components/game/TileGridGame";
 import { ButtonLink } from "@/components/ui/Button";
+import { FREE_LAUNCH } from "@/lib/config";
 import { SAMPLE_SETS } from "@/lib/sample-sets";
 
 const demoSet = SAMPLE_SETS[0];
@@ -26,7 +27,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-brand-700 shadow-card ring-1 ring-brand-100"
           >
             <Sparkles className="size-4" aria-hidden="true" />
-            New for Pro: AI Question Generator
+            {FREE_LAUNCH ? "Launch offer: every Pro feature is free right now" : "New for Pro: AI Question Generator"}
           </motion.span>
 
           <motion.h1

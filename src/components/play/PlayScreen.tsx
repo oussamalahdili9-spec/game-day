@@ -15,6 +15,7 @@ import { TierBadge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { useUpgrade } from "@/components/upgrade/UpgradeProvider";
+import { hasPro } from "@/lib/access";
 import { ACCENTS } from "@/lib/accents";
 import { useAuth } from "@/lib/auth";
 import { LIMITS } from "@/lib/config";
@@ -34,7 +35,7 @@ export function PlayScreen({ setId }: { setId: string }) {
   const { openUpgrade } = useUpgrade();
 
   const set = findSampleSet(setId) ?? getSet(setId);
-  const isPro = user?.plan === "pro";
+  const isPro = hasPro(user?.plan);
   const teamLimit = isPro ? LIMITS.pro.teams : LIMITS.free.teams;
 
   const requested = params.get("mode") as ModeId | null;

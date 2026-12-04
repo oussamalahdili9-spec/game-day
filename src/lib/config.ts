@@ -17,6 +17,13 @@ export const YEARLY_SAVING_PERCENT = Math.round(
   (1 - PRICING.proYearly / (PRICING.proMonthly * 12)) * 100,
 );
 
+/**
+ * Free launch: while this is true, every teacher gets all Pro features for free
+ * (all game modes, unlimited sets, AI questions, 8 teams) and the site says so.
+ * Change it to false when you start charging for Pro.
+ */
+export const FREE_LAUNCH = true;
+
 export const LIMITS = {
   free: { questionSets: 5, teams: 4 },
   pro: { questionSets: Infinity, teams: 8 },
