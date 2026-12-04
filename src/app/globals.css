@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Nunito Variable", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Deep navy-indigo for text */
+  --color-ink: #1a1847;
+  --color-ink-soft: #4a4875;
+
+  /* Electric blue-violet brand */
+  --color-brand-50: #f1f0ff;
+  --color-brand-100: #e4e2ff;
+  --color-brand-200: #cbc7ff;
+  --color-brand-300: #a8a0ff;
+  --color-brand-400: #8576ff;
+  --color-brand-500: #6a55ff;
+  --color-brand-600: #5b3ff5;
+  --color-brand-700: #4a2fd6;
+  --color-brand-800: #3c27ab;
+  --color-brand-900: #2d1f7f;
+
+  /* Coral accent (Tailwind has emerald and amber built in) */
+  --color-coral-50: #fff1ef;
+  --color-coral-100: #ffe0db;
+  --color-coral-400: #ff8a7a;
+  --color-coral-500: #ff6b5b;
+  --color-coral-600: #ec4f3f;
+  --color-coral-700: #c63a2d;
+
+  --shadow-card: 0 1px 2px rgb(26 24 71 / 0.06), 0 8px 24px -12px rgb(26 24 71 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(26 24 71 / 0.06), 0 22px 44px -18px rgb(26 24 71 / 0.35);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-slate-50 font-sans text-ink;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+  ::selection {
+    @apply bg-brand-200 text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
