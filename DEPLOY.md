@@ -52,6 +52,8 @@ Any change you upload to the GitHub repository goes live automatically:
 2. Drag in the changed files, keeping the same folder structure, and click **Commit changes**.
 3. Vercel rebuilds the site in a minute or two.
 
+To switch on AI for "Create from Lesson / Course", add `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`) in Vercel under **Settings, then Environment Variables**, then redeploy. Without a key, the built-in generator is used.
+
 ## If something goes wrong
 
 - **"No Next.js version detected" or the build can't find package.json**: the files were uploaded inside a `game-day` subfolder. In Vercel go to **Settings, then Build and Deployment, then Root Directory**, set it to `game-day`, save, and redeploy. Or re-upload the files so `package.json` is at the top level.
